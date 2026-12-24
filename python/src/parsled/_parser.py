@@ -84,9 +84,16 @@ from parsled.spec import (
 )
 
 
+_MAX_INT64_DIGITS = 19
+"""
+Maximum number of (base 10) digits we can have in a signed integer
+using two's complement notation with 64 bits.
+"""
+
 _INVALID_NUMBER_COEFFICIENT_ERROR_REASON = (
     "Invalid number. Expected at least 1 digit excluding any exponent."
 )
+
 
 
 def from_sled(text: str) -> Dict[str, Entity]:
@@ -873,7 +880,7 @@ class Parser:
         c = self._peek()
         if c not in DECIMAL_MARK_SET:
             # Decimal mark not encountered
-            if len(standardized_integral_str) == 0:
+            if standardized_integral_str == "":
                 raise self._make_invalid_sled_error(
                     reason=_INVALID_NUMBER_COEFFICIENT_ERROR_REASON,
                     start_index=coefficient_start_index,
@@ -897,6 +904,20 @@ class Parser:
                 return evaluation, parse_snapshot
             else:
                 # `integer`: no decimal, no exponent
+
+                effective_integer_str = standardized_integral_str.lstrip("0")
+                if effective_integer_str == "":
+                    # We already checked that standardized_integral_str is not empty.
+                    # If stripping it of all leading zeros results in an empty str,
+                    # then it must be composed of all zeros, which is equivalent to just "0".
+                    effective_integer_str = "0"
+                if len(effective_integer_str) > _MAX_INT64_DIGITS:
+                    raise self._make_integer_overflow_error(
+                        integer_str=f"{sign_str}{raw_integral_str}",
+                        start_index=start_index,
+                        end_index=self._index,
+                    )
+
                 parse_snapshot = ParseSnapshot(
                     start_index=start_index,
                     end_index=self._index,
@@ -904,21 +925,15 @@ class Parser:
                     line_start=self._line_start,
                     sled_type=SledType.INTEGER,
                 )
-                integer_str = f"{sign_str}{standardized_integral_str}"
-                evaluation = int(integer_str)
+                evaluation = int(f"{sign_str}{effective_integer_str}")
 
                 # Validate within allowed values
                 if (
                     evaluation < SLED_INTEGER_MIN
                     or SLED_INTEGER_MAX < evaluation
                 ):
-                    reason = (
-                        "Invalid integer. Does not fall within allowed values "
-                        f"for Sled integer (overflow): {integer_str}"
-                    )
-                    raise self._make_invalid_sled_error(
-                        reason=reason,
-                        error_category=SledErrorCategory.NUMBER_RANGE,
+                    raise self._make_integer_overflow_error(
+                        integer_str=f"{sign_str}{raw_integral_str}",
                         start_index=start_index,
                         end_index=self._index,
                     )
@@ -1073,6 +1088,24 @@ class Parser:
             )
         else:
             return evaluation
+
+    def _make_integer_overflow_error(
+        self, integer_str: str, start_index: int, end_index: int
+    ) -> SledError:
+        """
+        Internal convenience helper to instantiate a `SledError`
+        for Sled integer overflow.
+        """
+        reason = (
+            "Invalid integer. Does not fall within allowed values "
+            f"for Sled integer (overflow): {integer_str}"
+        )
+        return self._make_invalid_sled_error(
+            reason=reason,
+            error_category=SledErrorCategory.NUMBER_RANGE,
+            start_index=start_index,
+            end_index=end_index,
+        )
 
     # `string` representations
 
@@ -1264,7 +1297,7 @@ def remove_digit_separator(s: str) -> str:
     """
     Removes every digit separator, which is the underscore (`_`).
 
-    While Python's built-in `int()` and `float()` conversion functions
+    While Python's built-in `int` and `float` conversion functions
     both allow the underscore (`_`) in the input `str`,
     Sled is considerably more accepting than even those,
     so we first remove any underscore(s) before conversion.
