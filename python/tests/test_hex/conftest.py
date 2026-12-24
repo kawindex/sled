@@ -3,7 +3,7 @@ from typing import Any, Mapping, NamedTuple
 
 import pytest
 
-from parsled._serializer import HexHorizontalSeparator
+import parsled
 
 
 class HexLength(NamedTuple):
@@ -14,7 +14,7 @@ class HexLength(NamedTuple):
 @pytest.fixture(scope="package")
 def sled_serializer_kwargs_hex(
     _ser_arg_hex_upper_case: bool,
-    _ser_arg_hex_horizontal_separator: HexHorizontalSeparator,
+    _ser_arg_hex_horizontal_separator: parsled.HexHorizontalSeparator,
     _ser_args_hex_length: HexLength,
 ) -> Mapping[str, Any]:
     d = {
@@ -31,10 +31,10 @@ def _ser_arg_hex_upper_case(request: pytest.FixtureRequest) -> bool:
     return request.param
 
 
-@pytest.fixture(scope="package", params=HexHorizontalSeparator.__args__)
+@pytest.fixture(scope="package", params=parsled.HexHorizontalSeparator.__args__)
 def _ser_arg_hex_horizontal_separator(
     request: pytest.FixtureRequest
-) -> HexHorizontalSeparator:
+) -> parsled.HexHorizontalSeparator:
     return request.param
 
 
