@@ -101,7 +101,7 @@ def from_sled(text: str) -> Dict[str, Entity]:
     Parse the input text into a Python `dict`.
 
     The input text should be a valid Sled `document`.
-    Otherwise, raises an `InvalidSledError`.
+    Otherwise, raises an `SledError`.
     """
 
     parser = Parser(text)
@@ -256,9 +256,9 @@ class Parser:
         line_num: Optional[int] = None,
     ) -> SledError:
         """
-        Internal convenience function to instantiate an `InvalidSledError`.
+        Internal convenience function to instantiate an `SledError`.
 
-        Since this is only expected to run when raising an `InvalidSledError`,
+        Since this is only expected to run when raising an `SledError`,
         it is not intended to be efficient.
 
         Args:
