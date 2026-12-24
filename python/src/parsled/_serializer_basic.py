@@ -176,7 +176,7 @@ class SledSerializerBasic:
                 self.validate_distinct_map_keys(k for k, _ in pairs)
                 return self.to_top_level_smap(dict(pairs))
             else:
-                key_type_names = ", ".join({type(k).__name__ for k, _ in data})
+                key_type_names = ", ".join({type(k).__name__ for k in data})
                 raise TypeError(
                     "For serialization as a full (top level) Sled document, "
                     "the underlying data to be serialized must be "
