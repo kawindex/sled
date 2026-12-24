@@ -619,7 +619,7 @@ class Parser:
                     "Expected a string, but got a non-concat keyword: "
                     f"{self._get_range(start_index, self._index)}"
                 )
-                self._make_invalid_sled_error(
+                raise self._make_invalid_sled_error(
                     reason=reason,
                     start_index=start_index,
                     end_index=self._index,
