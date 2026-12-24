@@ -128,8 +128,8 @@ class SledSerializerMini(SledSerializerBasic):
         "age": 50,
         "children": ["Jack", "Jill"],
     }
-    sled_serializer = SledSerializer()
-    sled_output = sled_serializer.to_sled(data)
+    sled_serializer_mini = SledSerializerMini()
+    sled_output = sled_serializer_mini.to_sled(data)
     ```
 
     Sled output:
