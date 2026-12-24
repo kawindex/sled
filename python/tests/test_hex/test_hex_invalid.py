@@ -56,7 +56,7 @@ class TestHexInvalid:
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
-    def test_control_round_trip_basic(
+    def test_control_round_trip_serializer(
         self, each_sled_serializer, expected_data: Dict[str, bytes]
     ) -> None:
         sled_text = each_sled_serializer.to_sled(expected_data)
