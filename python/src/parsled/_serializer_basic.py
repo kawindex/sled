@@ -425,7 +425,7 @@ class SledSerializerBasic:
 
     def _to_hex_content(self, b: bytes) -> str:
         content = b.hex()
-        return content.upper if self._hex_upper_case else content
+        return content.upper() if self._hex_upper_case else content
 
     def to_integer(self, n: int) -> str:
         self.validate_integer(n)

@@ -12,7 +12,28 @@ class HexLength(NamedTuple):
 
 
 @pytest.fixture(scope="package")
-def sled_serializer_kwargs_hex(
+def sled_serializer_with_hex_kwargs(
+    sled_serializer_hex_kwargs: Mapping[str, Any]
+) -> parsled.SledSerializer:
+    return parsled.SledSerializer(**sled_serializer_hex_kwargs)
+
+
+@pytest.fixture(scope="package")
+def sled_serializer_mini_with_hex_kwargs(
+    sled_serializer_mini_hex_kwargs: Mapping[str, Any]
+) -> parsled.SledSerializerMini:
+    return parsled.SledSerializerMini(**sled_serializer_mini_hex_kwargs)
+
+
+@pytest.fixture(scope="package")
+def sled_serializer_basic_with_hex_kwargs(
+    sled_serializer_basic_hex_kwargs: Mapping[str, Any]
+) -> parsled._serializer_basic.SledSerializerBasic:
+    return parsled._serializer_basic.SledSerializerBasic(**sled_serializer_basic_hex_kwargs)
+
+
+@pytest.fixture(scope="package")
+def sled_serializer_hex_kwargs(
     _ser_arg_hex_upper_case: bool,
     _ser_arg_hex_horizontal_separator: parsled.HexHorizontalSeparator,
     _ser_args_hex_length: HexLength,
@@ -22,6 +43,26 @@ def sled_serializer_kwargs_hex(
         "hex_horizontal_separator": _ser_arg_hex_horizontal_separator,
         "hex_bytes_per_separator": _ser_args_hex_length.hex_bytes_per_separator,
         "hex_line_length": _ser_args_hex_length.hex_line_length,
+    }
+    return MappingProxyType(d)
+
+
+@pytest.fixture(scope="package")
+def sled_serializer_mini_hex_kwargs(
+    _ser_arg_hex_upper_case: bool,
+) -> Mapping[str, Any]:
+    d = {
+        "hex_upper_case": _ser_arg_hex_upper_case,
+    }
+    return MappingProxyType(d)
+
+
+@pytest.fixture(scope="package")
+def sled_serializer_basic_hex_kwargs(
+    _ser_arg_hex_upper_case: bool,
+) -> Mapping[str, Any]:
+    d = {
+        "hex_upper_case": _ser_arg_hex_upper_case,
     }
     return MappingProxyType(d)
 
