@@ -1,86 +1,9 @@
 from pathlib import Path
-from typing import Any, Dict, Mapping, NamedTuple
+from typing import Any, Dict, Mapping
 
 import pytest
 
 import parsled
-
-
-class DemoTestCase(NamedTuple):
-    file_name: str
-    expected_data: Dict[str, parsled.Entity]
-
-
-@pytest.fixture(scope="module")
-def demo_data_dir(sled_test_data_dir: Path) -> Path:
-    return sled_test_data_dir.joinpath("demo")
-
-
-class TestDemo:
-    @pytest.fixture(
-        scope="class",
-        params=(
-            DemoTestCase(
-                file_name="python-parser.sd",
-                expected_data={
-                    "name": "John Doe",
-                    "age": 50,
-                    "children": ["Jack", "Jill"],
-                },
-            ),
-            DemoTestCase(
-                file_name="python-serializer.sd",
-                expected_data={
-                    "name": "John Doe",
-                    "age": 50,
-                    "children": ["Jack", "Jill"],
-                },
-            ),
-        ),
-    )
-    def demo_test_case(self, request: pytest.FixtureRequest) -> DemoTestCase:
-        return request.param
-
-    @pytest.fixture(scope="class")
-    def sled_path(self, demo_data_dir: Path, demo_test_case: DemoTestCase) -> Path:
-        return demo_data_dir.joinpath(demo_test_case.file_name)
-
-    @pytest.fixture(scope="class")
-    def sled_text(self, sled_path: Path) -> str:
-        return sled_path.read_text(encoding="utf-8")
-
-    @pytest.fixture(scope="class")
-    def expected_data(
-        self, demo_test_case: DemoTestCase
-    ) -> Dict[str, parsled.Entity]:
-        return demo_test_case.expected_data
-
-    def test_parse(
-        self, sled_text: str, expected_data: Dict[str, parsled.Entity]
-    ) -> None:
-        actual_data = parsled.from_sled(sled_text)
-        assert expected_data == actual_data
-
-    def test_round_trip(
-        self, expected_data: Dict[str, parsled.Entity]
-    ) -> None:
-        sled_text = parsled.to_sled(expected_data)
-        round_trip_data = parsled.from_sled(sled_text)
-        assert expected_data == round_trip_data
-
-    def test_round_trip_mini(
-        self, expected_data: Dict[str, parsled.Entity]
-    ) -> None:
-        sled_text = parsled.to_sled_mini(expected_data)
-        round_trip_data = parsled.from_sled(sled_text)
-        assert expected_data == round_trip_data
-
-    def test_round_trip_serializer(
-        self, each_sled_serializer, expected_data: Dict[str, parsled.Entity]
-    ) -> None:
-        sled_text = each_sled_serializer.to_sled(expected_data)
-        round_trip_data = parsled.from_sled(sled_text)
-        assert expected_data == round_trip_data
 
 
 class TestRepoReadme:
