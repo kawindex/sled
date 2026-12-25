@@ -304,7 +304,7 @@ class SledSerializer(SledSerializerBasic):
 
         if (
             self._hex_line_length <= 0
-            or len(content) < self._hex_line_length
+            or len(content) <= self._hex_line_length
         ):
             return (
                 f"{KEYWORD_MARK}{HEX_KEYWORD_NAME}"
