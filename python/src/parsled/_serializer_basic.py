@@ -10,7 +10,6 @@ import math
 from typing import Dict, Iterable, Mapping, TypeVar, Union
 
 from parsled._keyword_literal import KeywordLiteral
-from parsled._sled_error import SledError, SledErrorCategory
 from parsled.spec import (
     C0_CONTROL_SET,
     C0_SIMPLE_ESCAPE_SET,
@@ -442,15 +441,9 @@ class SledSerializerBasic:
     def validate_integer(self, n: int) -> None:
         """Validate that the input `n` lies within the allowed range."""
         if n < SLED_INTEGER_MIN or SLED_INTEGER_MAX < n:
-            reason = (
+            raise ValueError(
                 "Value cannot be represented "
                 f"by a Sled integer (overflow): {n}"
-            )
-            raise SledError(
-                error_message=reason,
-                error_category=SledErrorCategory.NUMBER_RANGE,
-                reason=reason,
-                start_line_num=0,
             )
 
     def to_float(self, x: float) -> str:

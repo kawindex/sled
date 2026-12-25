@@ -34,8 +34,8 @@ class SledErrorCategory(Enum):
 
 class SledError(Exception):
     """
-    Base class for exceptions relating to Sled.
-    Indicates a failure to parse or serialize an invalid input.
+    Base class for exceptions used to indicate a failure to parse
+    an invalid Sled text input.
     """
 
     Self = TypeVar("Self", bound="SledError")
