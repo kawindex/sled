@@ -4,6 +4,7 @@ from typing import Any, Dict, Mapping
 import pytest
 
 import parsled
+from parsled._serializer_basic import BinaryPayload
 
 
 @pytest.fixture(scope="module")
@@ -61,67 +62,94 @@ class TestHexLoremRoundTrip:
     ) -> Dict[str, bytes]:
         return {arbitrary_key: lorem_ipsum}
 
-    def test_round_trip(self, expected_data: Dict[str, bytes]) -> None:
-        sled_text = parsled.to_sled(expected_data)
+    @pytest.fixture(scope="class", params=(True, False))
+    def input_data(
+        self,
+        request: pytest.FixtureRequest,
+        expected_data: Dict[str, bytes],
+    ) -> Dict[str, BinaryPayload]:
+        if request.param:
+            return {k: bytearray(b) for k, b in expected_data.items()}
+        else:
+            return expected_data
+
+    def test_round_trip(
+        self,
+        input_data: Dict[str, BinaryPayload],
+        expected_data: Dict[str, bytes],
+    ) -> None:
+        sled_text = parsled.to_sled(input_data)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
     def test_round_trip_with_hex_kwargs(
         self,
+        input_data: Dict[str, BinaryPayload],
         expected_data: Dict[str, bytes],
         sled_serializer_hex_kwargs: Mapping[str, Any],
     ) -> None:
-        sled_text = parsled.to_sled(expected_data, **sled_serializer_hex_kwargs)
+        sled_text = parsled.to_sled(input_data, **sled_serializer_hex_kwargs)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
-    def test_round_trip_mini(self, expected_data: Dict[str, bytes]) -> None:
-        sled_text = parsled.to_sled_mini(expected_data)
+    def test_round_trip_mini(
+        self,
+        input_data: Dict[str, BinaryPayload],
+        expected_data: Dict[str, bytes],
+    ) -> None:
+        sled_text = parsled.to_sled_mini(input_data)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
     def test_round_trip_mini_with_hex_kwargs(
         self,
+        input_data: Dict[str, BinaryPayload],
         expected_data: Dict[str, bytes],
         sled_serializer_mini_hex_kwargs: Mapping[str, Any],
     ) -> None:
         sled_text = parsled.to_sled_mini(
-            expected_data,
+            input_data,
             **sled_serializer_mini_hex_kwargs,
         )
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
     def test_round_trip_serializer(
-        self, each_sled_serializer, expected_data: Dict[str, bytes]
+        self,
+        each_sled_serializer, 
+        input_data: Dict[str, BinaryPayload],
+        expected_data: Dict[str, bytes],
     ) -> None:
-        sled_text = each_sled_serializer.to_sled(expected_data)
+        sled_text = each_sled_serializer.to_sled(input_data)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
     def test_round_trip_serializer_with_hex_kwargs(
         self,
+        input_data: Dict[str, BinaryPayload],
         expected_data: Dict[str, bytes],
         sled_serializer_with_hex_kwargs: parsled.SledSerializer,
     ) -> None:
-        sled_text = sled_serializer_with_hex_kwargs.to_sled(expected_data)
+        sled_text = sled_serializer_with_hex_kwargs.to_sled(input_data)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
     def test_round_trip_serializer_mini_with_hex_kwargs(
         self,
+        input_data: Dict[str, BinaryPayload],
         expected_data: Dict[str, bytes],
         sled_serializer_mini_with_hex_kwargs: parsled.SledSerializerMini,
     ) -> None:
-        sled_text = sled_serializer_mini_with_hex_kwargs.to_sled(expected_data)
+        sled_text = sled_serializer_mini_with_hex_kwargs.to_sled(input_data)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
 
     def test_round_trip_serializer_basic_with_hex_kwargs(
         self,
+        input_data: Dict[str, BinaryPayload],
         expected_data: Dict[str, bytes],
         sled_serializer_basic_with_hex_kwargs: parsled._serializer_basic.SledSerializerBasic,
     ) -> None:
-        sled_text = sled_serializer_basic_with_hex_kwargs.to_sled(expected_data)
+        sled_text = sled_serializer_basic_with_hex_kwargs.to_sled(input_data)
         round_trip_data = parsled.from_sled(sled_text)
         assert expected_data == round_trip_data
