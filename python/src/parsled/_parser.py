@@ -90,10 +90,18 @@ Maximum number of (base 10) digits we can have in a signed integer
 using two's complement notation with 64 bits.
 """
 
+_MAX_UNICODE_CODE_POINT = 0x10FFFF
+"""Support Unicode code point range from 0 to 0x10FFFF inclusive."""
+
+_MAX_UNICODE_HEX_DIGITS = len(format(_MAX_UNICODE_CODE_POINT, "x"))
+"""
+Maximum number of hexadecimal digits we can have in a Unicode code point
+(support 0 to 0x10FFFF inclusive).
+"""
+
 _INVALID_NUMBER_COEFFICIENT_ERROR_REASON = (
     "Invalid number. Expected at least 1 digit excluding any exponent."
 )
-
 
 
 def from_sled(text: str) -> Dict[str, Entity]:
@@ -1249,7 +1257,48 @@ class Parser:
             )
 
         self._index = content_end_index + 1
-        return chr(int(code_point_str.replace(DIGIT_SEPARATOR, ""), base=16))
+
+        without_digit_sep = remove_digit_separator(code_point_str)
+        if without_digit_sep == "":
+            raise self._make_invalid_sled_error(
+                reason="Unicode code point must have at least 1 hexadecimal digit",
+                start_index=content_start_index,
+                end_index=content_end_index,
+            )
+
+        effective_str = without_digit_sep.lstrip("0")
+        if effective_str == "":
+            # We already checked above that without_digit_sep is not empty.
+            # If stripping it of all leading zeros results in an empty str,
+            # then it must be composed of all zeros, which is equivalent to just "0".
+            return chr(0)
+
+        if len(effective_str) > _MAX_UNICODE_HEX_DIGITS:
+            reason = (
+                f"Unicode code point maximum is {_MAX_UNICODE_CODE_POINT:#x} "
+                f"but got: {code_point_str}"
+            )
+            raise self._make_invalid_sled_error(
+                reason=reason,
+                error_category=SledErrorCategory.VALUE_RANGE,
+                start_index=content_start_index,
+                end_index=content_end_index,
+            )
+
+        code_point_int = int(effective_str, base=16)
+        if code_point_int > _MAX_UNICODE_CODE_POINT:
+            reason = (
+                f"Unicode code point maximum is {_MAX_UNICODE_CODE_POINT:#x} "
+                f"but got: {code_point_str}"
+            )
+            raise self._make_invalid_sled_error(
+                reason=reason,
+                error_category=SledErrorCategory.VALUE_RANGE,
+                start_index=content_start_index,
+                end_index=content_end_index,
+            )
+
+        return chr(code_point_int)
 
     def _parse_identity(self) -> Tuple[str, ParseSnapshot]:
         """

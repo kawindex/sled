@@ -122,7 +122,11 @@ It may contain the following escape sequences, which are evaluated as follows.
 - `\n`: line feed
 - `\r`: carriage return
 - `\t`: tabulation (tab)
-- `\u{X}`: Unicode code point (`X` contains only hexadecimal digits or underscores, including at least 1 hexadecimal digit)
+- `\u{X}`: Unicode code point
+
+For the Unicode code point, `X` contains only hexadecimal digits or underscores,
+including at least 1 hexadecimal digit, and it must evaluate to an integer
+ranging from 0 to 0x10FFFF inclusive.
 
 ### `concat` evaluation
 
