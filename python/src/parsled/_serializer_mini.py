@@ -27,15 +27,16 @@ other_sled_output = serializer.to_sled(other_data)
 ```
 """
 
-from collections.abc import Iterable
-from typing import Mapping
+from typing import Iterable
 
 from parsled._serializer_basic import (
     DEFAULT_ALWAYS_QUOTE,
     DEFAULT_ASCII_ONLY,
     DEFAULT_HEX_UPPER_CASE,
     DEFAULT_USE_TOP_LEVEL_BRACES,
+    IntMapping,
     SledSerializerBasic,
+    StrMapping,
 )
 from parsled.spec import (
     DEFAULT_DECIMAL_MARK,
@@ -198,18 +199,18 @@ class SledSerializerMini(SledSerializerBasic):
             exponent_prefix=exponent_prefix,
         )
 
-    def to_top_level_smap(self, mapping: Mapping[str, object]) -> str:
+    def to_top_level_smap(self, mapping: StrMapping) -> str:
         return self.to_top_level_smap_str(mapping)
 
     def _enclose_map_content(self, content: str, indent: str) -> str:
         return f"{MAP_OPEN_MARK}{content}{MAP_CLOSE_MARK}"
 
-    def to_smap(self, mapping: Mapping[str, object], indent: str) -> str:
+    def to_smap(self, mapping: StrMapping, indent: str) -> str:
         content = self.to_smap_content(mapping, self.EMPTY_INDENT)
         return self._enclose_map_content(content, self.EMPTY_INDENT)
 
     def to_smap_content(
-        self, mapping: Mapping[str, object], indent: str
+        self, mapping: StrMapping, indent: str
     ) -> str:
         return DELIMITER_MARK.join(
             f"{self.to_string(k, self.EMPTY_INDENT)}{KEY_VALUE_SEPARATOR}"
@@ -217,7 +218,7 @@ class SledSerializerMini(SledSerializerBasic):
             for k, v in mapping.items()
         )
 
-    def to_imap(self, mapping: Mapping[str, object], indent: str) -> str:
+    def to_imap(self, mapping: IntMapping, indent: str) -> str:
         content = DELIMITER_MARK.join(
             f"{self.to_integer(k)}{KEY_VALUE_SEPARATOR}"
             f"{self.to_entity(v, self.EMPTY_INDENT)}"
@@ -225,7 +226,7 @@ class SledSerializerMini(SledSerializerBasic):
         )
         return self._enclose_map_content(content, self.EMPTY_INDENT)
 
-    def to_list(self, it: Iterable, indent: str) -> str:
+    def to_list(self, it: Iterable[object], indent: str) -> str:
         content = DELIMITER_MARK.join(
             self.to_entity(obj, self.EMPTY_INDENT) for obj in it
         )
