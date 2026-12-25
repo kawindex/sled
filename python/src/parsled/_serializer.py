@@ -32,6 +32,7 @@ from parsled._serializer_basic import (
     DEFAULT_ASCII_ONLY,
     DEFAULT_HEX_UPPER_CASE,
     DEFAULT_USE_TOP_LEVEL_BRACES,
+    BinaryPayload,
     SledSerializerBasic,
 )
 from parsled.spec import (
@@ -298,7 +299,7 @@ class SledSerializer(SledSerializerBasic):
         # `float`
         self._use_thousands_separator = use_thousands_separator
 
-    def to_hex(self, b: bytes, indent: str) -> str:
+    def to_hex(self, b: BinaryPayload, indent: str) -> str:
         content = self._to_hex_content(b)
 
         if (
@@ -320,7 +321,7 @@ class SledSerializer(SledSerializerBasic):
             f"{joined_lines}{last_line_separator}{HEX_CLOSE_MARK}"
         )
 
-    def _to_hex_content(self, b: bytes) -> str:
+    def _to_hex_content(self, b: BinaryPayload) -> str:
         content = (
             b.hex()
             if self._hex_horizontal_separator == ""

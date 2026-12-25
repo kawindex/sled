@@ -61,6 +61,7 @@ DEFAULT_ALWAYS_QUOTE = False
 DEFAULT_ASCII_ONLY = False
 DEFAULT_HEX_UPPER_CASE = False
 
+BinaryPayload = Union[bytes, bytearray]
 StrMapping = Mapping[str, object]
 IntMapping = Mapping[int, object]
 
@@ -230,7 +231,7 @@ class SledSerializerBasic:
             return KeywordLiteral.NIL.value.lexeme
         elif isinstance(base_data, bool):
             return self.to_boolean(base_data)
-        elif isinstance(base_data, bytes):
+        elif isinstance(base_data, bytes) or isinstance(base_data, bytearray):
             return self.to_hex(base_data, indent)
         elif isinstance(base_data, int):
             return self.to_integer(base_data)
@@ -423,14 +424,14 @@ class SledSerializerBasic:
             else KeywordLiteral.FALSE.value.lexeme
         )
 
-    def to_hex(self, b: bytes, indent: str) -> str:
+    def to_hex(self, b: BinaryPayload, indent: str) -> str:
         content = self._to_hex_content(b)
         return (
             f"{KEYWORD_MARK}{HEX_KEYWORD_NAME}"
             f"{HEX_OPEN_MARK}{content}{HEX_CLOSE_MARK}"
         )
 
-    def _to_hex_content(self, b: bytes) -> str:
+    def _to_hex_content(self, b: BinaryPayload) -> str:
         content = b.hex()
         return content.upper() if self._hex_upper_case else content
 
