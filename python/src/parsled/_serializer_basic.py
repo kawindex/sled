@@ -271,8 +271,12 @@ class SledSerializerBasic:
         sig = inspect.signature(bound_method)
         required_param_names = ", ".join(
             name
-            for name, param in sig.parameters
-            if param.default != inspect.Parameter.empty
+            for name, param in sig.parameters.items()
+            if (
+                param.default == inspect.Parameter.empty
+                and param.kind != inspect.Parameter.VAR_POSITIONAL
+                and param.kind != inspect.Parameter.VAR_KEYWORD
+            )
         )
         if len(required_param_names) != 0:
             raise TypeError(
