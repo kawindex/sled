@@ -1039,7 +1039,7 @@ class Parser:
             )
             raise self._make_invalid_sled_error(
                 reason=reason,
-                error_category=SledErrorCategory.NUMBER_RANGE,
+                error_category=SledErrorCategory.OUT_OF_RANGE,
                 start_index=parse_snapshot.start_index,
                 end_index=parse_snapshot.end_index,
                 line_start=parse_snapshot.line_start,
@@ -1054,7 +1054,7 @@ class Parser:
             )
             raise self._make_invalid_sled_error(
                 reason=reason,
-                error_category=SledErrorCategory.NUMBER_RANGE,
+                error_category=SledErrorCategory.OUT_OF_RANGE,
                 start_index=parse_snapshot.start_index,
                 end_index=parse_snapshot.end_index,
                 line_start=parse_snapshot.line_start,
@@ -1070,7 +1070,7 @@ class Parser:
             )
             raise self._make_invalid_sled_error(
                 reason=reason,
-                error_category=SledErrorCategory.NUMBER_RANGE,
+                error_category=SledErrorCategory.OUT_OF_RANGE,
                 start_index=parse_snapshot.start_index,
                 end_index=parse_snapshot.end_index,
                 line_start=parse_snapshot.line_start,
@@ -1083,7 +1083,7 @@ class Parser:
             )
             raise self._make_invalid_sled_error(
                 reason=reason,
-                error_category=SledErrorCategory.NUMBER_RANGE,
+                error_category=SledErrorCategory.OUT_OF_RANGE,
                 start_index=parse_snapshot.start_index,
                 end_index=parse_snapshot.end_index,
                 line_start=parse_snapshot.line_start,
@@ -1105,7 +1105,7 @@ class Parser:
         )
         return self._make_invalid_sled_error(
             reason=reason,
-            error_category=SledErrorCategory.NUMBER_RANGE,
+            error_category=SledErrorCategory.OUT_OF_RANGE,
             start_index=start_index,
             end_index=end_index,
         )
