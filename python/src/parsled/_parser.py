@@ -911,19 +911,6 @@ class Parser:
             else:
                 # `integer`: no decimal, no exponent
 
-                effective_integer_str = standardized_integral_str.lstrip("0")
-                if effective_integer_str == "":
-                    # We already checked that standardized_integral_str is not empty.
-                    # If stripping it of all leading zeros results in an empty str,
-                    # then it must be composed of all zeros, which is equivalent to just "0".
-                    effective_integer_str = "0"
-                if len(effective_integer_str) > _MAX_INT64_DIGITS:
-                    raise self._make_integer_overflow_error(
-                        integer_str=f"{leading_str}{sign_str}{raw_integral_str}",
-                        start_index=start_index,
-                        end_index=self._index,
-                    )
-
                 parse_snapshot = ParseSnapshot(
                     start_index=start_index,
                     end_index=self._index,
@@ -931,6 +918,21 @@ class Parser:
                     line_start=self._line_start,
                     sled_type=SledType.INTEGER,
                 )
+
+                effective_integer_str = standardized_integral_str.lstrip("0")
+                if effective_integer_str == "":
+                    # We already checked that standardized_integral_str is not empty.
+                    # If stripping it of all leading zeros results in an empty str,
+                    # then it must be composed of all zeros, which is equivalent to just "0".
+                    return 0, parse_snapshot
+
+                if len(effective_integer_str) > _MAX_INT64_DIGITS:
+                    raise self._make_integer_overflow_error(
+                        integer_str=f"{leading_str}{sign_str}{raw_integral_str}",
+                        start_index=start_index,
+                        end_index=self._index,
+                    )
+
                 evaluation = int(f"{sign_str}{effective_integer_str}")
 
                 # Validate within allowed values
