@@ -29,7 +29,7 @@ _SPACE = " "
 class SledErrorCategory(Enum):
     SYNTAX = "syntax"
     DUPLICATE_MAP_KEY = "duplicate map key"
-    NUMBER_RANGE = "number range"
+    OUT_OF_RANGE = "out of range"
 
 
 class SledError(Exception):

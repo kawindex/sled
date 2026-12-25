@@ -53,7 +53,7 @@ class TestFloatOutOfRange:
     def test_parse(self, sled_text: str) -> None:
         with pytest.raises(parsled.SledError) as excinfo:
             parsled.from_sled(sled_text)
-        assert parsled.SledErrorCategory.NUMBER_RANGE == excinfo.value.error_category
+        assert parsled.SledErrorCategory.OUT_OF_RANGE == excinfo.value.error_category
 
 
 class TestLargeFloat:
