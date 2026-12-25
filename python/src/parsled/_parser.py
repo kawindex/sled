@@ -865,9 +865,6 @@ class Parser:
         """
         Parses an `integer` or a `float`, validating that its value is not
         one that should be represented by a keyword (`@inf`, `@ninf`, `@nan`).
-
-        Both cannot start with the underscore (`_`), though it may appear
-        at subsequent positions.
         """
 
         start_index = self._index
