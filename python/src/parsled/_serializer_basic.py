@@ -7,7 +7,7 @@ import collections
 import dataclasses
 import inspect
 import math
-from typing import Dict, Iterable, Mapping, TypeVar
+from typing import Dict, Iterable, Mapping, TypeVar, Union
 
 from parsled._keyword_literal import KeywordLiteral
 from parsled._sled_error import SledError, SledErrorCategory
@@ -60,6 +60,9 @@ DEFAULT_USE_TOP_LEVEL_BRACES = False
 DEFAULT_ALWAYS_QUOTE = False
 DEFAULT_ASCII_ONLY = False
 DEFAULT_HEX_UPPER_CASE = False
+
+StrMapping = Mapping[str, object]
+IntMapping = Mapping[int, object]
 
 H = TypeVar("H", bound=collections.abc.Hashable)
 
@@ -201,10 +204,10 @@ class SledSerializerBasic:
                 f"{type(data).__name__} ({repr(data)})"
             )
 
-    def to_top_level_smap(self, mapping: Mapping[str, object]) -> str:
+    def to_top_level_smap(self, mapping: StrMapping) -> str:
         return self.to_top_level_smap_str(mapping) + "\n"
 
-    def to_top_level_smap_str(self, mapping: Mapping[str, object]) -> str:
+    def to_top_level_smap_str(self, mapping: StrMapping) -> str:
         if self._use_top_level_braces:
             return self.to_smap(mapping, indent="")
         else:
@@ -290,7 +293,7 @@ class SledSerializerBasic:
             for field in dataclasses.fields(obj)
         }
 
-    def to_map(self, mapping: Mapping, indent: str) -> str:
+    def to_map(self, mapping: Union[StrMapping, IntMapping], indent: str) -> str:
         """
         Serializes the input `mapping` as a Sled `smap` or `imap`.
 
@@ -342,7 +345,7 @@ class SledSerializerBasic:
                 f"in the same map: {dups}"
             )
 
-    def to_smap(self, mapping: Mapping[str, object], indent: str) -> str:
+    def to_smap(self, mapping: StrMapping, indent: str) -> str:
         """
         Serializes the input `mapping` as a Sled `smap`.
 
@@ -355,7 +358,7 @@ class SledSerializerBasic:
         return self._enclose_map_content(content, indent)
 
     def to_smap_content(
-        self, mapping: Mapping[str, object], indent: str
+        self, mapping: StrMapping, indent: str
     ) -> str:
         """
         Serializes the input `mapping` as the internal content of a Sled `smap`
@@ -372,7 +375,7 @@ class SledSerializerBasic:
             for k, v in mapping.items()
         )
 
-    def to_imap(self, mapping: Mapping[int, object], indent: str) -> str:
+    def to_imap(self, mapping: IntMapping, indent: str) -> str:
         """
         Serializes the input `mapping` as a Sled `imap`.
 
