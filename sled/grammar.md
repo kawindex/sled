@@ -162,10 +162,10 @@ float
     "@ninf"
     integer decimal_mark optional_digits optional_exponent
     integer exponent
-    optional_sign optional_digits decimal_mark one_or_more_digits optional_exponent
+    optional_digit_separators optional_sign optional_digits decimal_mark one_or_more_digits optional_exponent
 
 integer
-    optional_sign one_or_more_digits
+    optional_digit_separators optional_sign one_or_more_digits
 
 decimal_mark
     '.'
@@ -214,10 +214,6 @@ digit
 
 optional_sign
     ""
-    sign
-    '_' optional_sign
-
-sign
     '-'
     '+'
 ```
