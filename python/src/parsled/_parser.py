@@ -868,6 +868,7 @@ class Parser:
         """
 
         start_index = self._index
+        leading_str = self._consume_optional_digit_separators()
         sign_str = self._parse_optional_sign()
 
         coefficient_start_index = self._index
@@ -910,7 +911,7 @@ class Parser:
                     effective_integer_str = "0"
                 if len(effective_integer_str) > _MAX_INT64_DIGITS:
                     raise self._make_integer_overflow_error(
-                        integer_str=f"{sign_str}{raw_integral_str}",
+                        integer_str=f"{leading_str}{sign_str}{raw_integral_str}",
                         start_index=start_index,
                         end_index=self._index,
                     )
@@ -930,7 +931,7 @@ class Parser:
                     or SLED_INTEGER_MAX < evaluation
                 ):
                     raise self._make_integer_overflow_error(
-                        integer_str=f"{sign_str}{raw_integral_str}",
+                        integer_str=f"{leading_str}{sign_str}{raw_integral_str}",
                         start_index=start_index,
                         end_index=self._index,
                     )
@@ -976,15 +977,19 @@ class Parser:
         return evaluation, parse_snapshot
 
     def _parse_optional_sign(self) -> Union[SignType, Literal[""]]:
-        if self._peek() == DIGIT_SEPARATOR:
-            while self._next() == DIGIT_SEPARATOR:
-                pass
         c = self._peek()
         if c in SIGN_SET:
             self._advance()
             return c
         else:
             return ""
+
+    def _consume_optional_digit_separators(self) -> str:
+        start_index = self._index
+        if self._peek() == DIGIT_SEPARATOR:
+            while self._next() == DIGIT_SEPARATOR:
+                pass
+        return self._get_range(start_index, self._index)
 
     def _consume_optional_digits(self) -> str:
         start_index = self._index
@@ -1001,6 +1006,7 @@ class Parser:
                 f"but got {repr(self._peek())}."
             )
         self._advance()
+        leading_str = self._consume_optional_digit_separators()
         sign_str = self._parse_optional_sign()
         exponent_digit_str = remove_digit_separator(
             self._consume_optional_digits()
@@ -1010,7 +1016,7 @@ class Parser:
         else:
             raise self._make_invalid_sled_error(
                 "Invalid exponent. Expected at least 1 digit in the exponent "
-                f"(after '{exponent_prefix}{sign_str}')."
+                f"(after '{exponent_prefix}{leading_str}{sign_str}')."
             )
 
     def _evaluate_float_excl_keyword(
