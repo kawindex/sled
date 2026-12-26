@@ -1189,7 +1189,8 @@ class Parser:
             return evaluation
 
         # Unicode escape sequences
-        if c == UNICODE_ESCAPE_KEY and self._next() == UNICODE_ESCAPE_OPEN_MARK:
+        if c == UNICODE_ESCAPE_KEY:
+            self._advance()
             return self._parse_unicode_escape_content()
 
         if self._is_at_end():
