@@ -628,7 +628,7 @@ class Parser:
         c = self._peek()
         if c == KEYWORD_MARK:
             self._advance()
-            keyword_name, keyword_snapshot = self._parse_keyword_name()
+            keyword_name = self._parse_keyword_name()
             if keyword_name != CONCAT_KEYWORD_NAME:
                 reason = (
                     "Expected a string, but got a non-concat keyword: "
@@ -639,7 +639,15 @@ class Parser:
                     start_index=start_index,
                     end_index=self._index,
                 )
-            return self._handle_concat_after_keyword(keyword_snapshot)
+            keyword_snapshot= ParseSnapshot(
+                start_index=start_index,
+                end_index=self._index,
+                line_start=self._line_start,
+                line_num=self._line_num,
+                sled_type=SledType.STRING,
+            )
+            evaluation = self._handle_concat_after_keyword()
+            return evaluation, keyword_snapshot
         elif c in QUOTE_MARK_SET:
             return self._parse_quote()
         elif c not in IDENTITY_DISALLOWED_START_SYMBOLS:
@@ -684,7 +692,7 @@ class Parser:
 
         start_index = self._index
         self._advance()
-        keyword_name, keyword_snapshot = self._parse_keyword_name()
+        keyword_name = self._parse_keyword_name()
 
         # Keyword literal
         keyword_literal_spec = KEYWORD_LITERALS.get(keyword_name)
@@ -720,7 +728,7 @@ class Parser:
 
         # `concat`
         if keyword_name == CONCAT_KEYWORD_NAME:
-            evaluation, _ = self._handle_concat_after_keyword(keyword_snapshot)
+            evaluation = self._handle_concat_after_keyword()
             return evaluation
 
         raise self._make_invalid_sled_error(
@@ -731,20 +739,12 @@ class Parser:
             line_num=self._line_num,
         )
 
-    def _parse_keyword_name(self) -> Tuple[str, ParseSnapshot]:
+    def _parse_keyword_name(self) -> str:
         start_index = self._index
         if self._peek() in KEYWORD_CHAR_SET:
             while self._next() in KEYWORD_CHAR_SET:
                 pass
-        name = self._get_range(start_index, self._index)
-        keyword_snapshot = ParseSnapshot(
-            start_index=start_index,
-            end_index=self._index,
-            line_start=self._line_start,
-            line_num=self._line_num,
-            sled_type=None,
-        )
-        return name, keyword_snapshot
+        return self._get_range(start_index, self._index)
 
     def _parse_hex_content(self) -> bytes:
         content_list: List[str] = []
@@ -788,9 +788,7 @@ class Parser:
 
         return bytes.fromhex(content_str)
 
-    def _handle_concat_after_keyword(
-        self, keyword_snapshot: ParseSnapshot
-    ) -> Tuple[str, ParseSnapshot]:
+    def _handle_concat_after_keyword(self) -> str:
         self._consume_optional_ws()
         if self._peek() != CONCAT_OPEN_MARK:
             raise self._make_invalid_sled_error(
@@ -801,13 +799,7 @@ class Parser:
         content = self._parse_concat_content()
         if self._peek() == CONCAT_CLOSE_MARK:
             self._advance()
-            return content, ParseSnapshot(
-                start_index=keyword_snapshot.start_index,
-                end_index=self._index,
-                line_num=keyword_snapshot.line_num,
-                line_start=keyword_snapshot.line_start,
-                sled_type=SledType.STRING,
-            )
+            return content
         elif self._is_at_end():
             raise self._make_invalid_sled_error(
                 f"Reached end of input without finding '{CONCAT_CLOSE_MARK}' "
