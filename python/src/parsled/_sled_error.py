@@ -132,8 +132,9 @@ class SledError(Exception):
             truncate_index = end_index + MAX_ERROR_CONTEXT_LEN
             line = f"{line[:truncate_index]}{ERROR_ELLIPSIS}"
         initial_strip_index = _len_leading_horizontal_space(line)
-        line = line[initial_strip_index:]
-        len_before_invalid = start_index - initial_strip_index
+        if initial_strip_index <= start_index:
+            line = line[initial_strip_index:]
+            len_before_invalid = start_index - initial_strip_index
         if MAX_ERROR_CONTEXT_LEN < len_before_invalid:
             truncate_index = len_before_invalid - MAX_ERROR_CONTEXT_LEN
             line = f"{ERROR_ELLIPSIS}{line[truncate_index:]}"
