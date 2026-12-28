@@ -205,7 +205,7 @@ class SledSerializerBasic:
             )
 
     def to_top_level_smap(self, mapping: StrMapping) -> str:
-        return self.to_top_level_smap_str(mapping) + "\n"
+        return self.to_top_level_smap_str(mapping) + self._line_separator
 
     def to_top_level_smap_str(self, mapping: StrMapping) -> str:
         if self._use_top_level_braces:
