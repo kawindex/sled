@@ -1258,7 +1258,6 @@ class Parser:
             raise self._make_invalid_sled_error(
                 reason="Unicode code point must have at least 1 hexadecimal digit",
                 start_index=content_start_index,
-                end_index=content_end_index,
             )
 
         effective_str = without_digit_sep.lstrip("0")
