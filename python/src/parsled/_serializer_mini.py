@@ -232,9 +232,5 @@ class SledSerializerMini(SledSerializerBasic):
         )
         return f"{LIST_OPEN_MARK}{content}{LIST_CLOSE_MARK}"
 
-    def to_integer(self, n: int) -> str:
-        self.validate_integer(n)
-        return f"{n:d}"
-
     def to_float(self, x: float) -> str:
         return self.to_float_custom(x, use_thousands_separator=False)
