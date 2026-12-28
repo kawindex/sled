@@ -1275,7 +1275,7 @@ class Parser:
             )
             raise self._make_invalid_sled_error(
                 reason=reason,
-                error_category=SledErrorCategory.VALUE_RANGE,
+                error_category=SledErrorCategory.OUT_OF_RANGE,
                 start_index=content_start_index,
                 end_index=content_end_index,
             )
@@ -1288,7 +1288,7 @@ class Parser:
             )
             raise self._make_invalid_sled_error(
                 reason=reason,
-                error_category=SledErrorCategory.VALUE_RANGE,
+                error_category=SledErrorCategory.OUT_OF_RANGE,
                 start_index=content_start_index,
                 end_index=content_end_index,
             )
