@@ -31,6 +31,7 @@ from parsled._serializer_basic import (
     DEFAULT_ALWAYS_QUOTE,
     DEFAULT_ASCII_ONLY,
     DEFAULT_HEX_UPPER_CASE,
+    DEFAULT_USE_THOUSANDS_SEPARATOR,
     DEFAULT_USE_TOP_LEVEL_BRACES,
     BinaryPayload,
     SledSerializerBasic,
@@ -69,7 +70,6 @@ its length to at most 1 character.
 # Default settings
 DEFAULT_BREAK_ON_LINE_SEPARATOR = True
 DEFAULT_HEX_HORIZONTAL_SEPARATOR: HexHorizontalSeparator = DIGIT_SEPARATOR
-DEFAULT_USE_THOUSANDS_SEPARATOR = True
 
 
 def to_sled(
@@ -79,19 +79,20 @@ def to_sled(
     use_top_level_braces: bool = DEFAULT_USE_TOP_LEVEL_BRACES,
     line_separator: LineSeparator = DEFAULT_LINE_SEPARATOR,
     # string
-    always_quote: bool = DEFAULT_ALWAYS_QUOTE,
-    break_on_line_separator: bool = DEFAULT_BREAK_ON_LINE_SEPARATOR,
-    ascii_only: bool = DEFAULT_ASCII_ONLY,
     quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
+    always_quote: bool = DEFAULT_ALWAYS_QUOTE,
+    ascii_only: bool = DEFAULT_ASCII_ONLY,
+    break_on_line_separator: bool = DEFAULT_BREAK_ON_LINE_SEPARATOR,
     # hex
     hex_upper_case: bool = DEFAULT_HEX_UPPER_CASE,
     hex_horizontal_separator: HexHorizontalSeparator = DEFAULT_HEX_HORIZONTAL_SEPARATOR,
     hex_bytes_per_separator: int = DEFAULT_HEX_BYTES_PER_SEPARATOR,
     hex_line_length: int = DEFAULT_HEX_LINE_LENGTH,
+    # int/float
+    use_thousands_separator: bool = DEFAULT_USE_THOUSANDS_SEPARATOR,
     # float
     decimal_mark: DecimalMarkType = DEFAULT_DECIMAL_MARK,
     exponent_prefix: ExponentPrefixType = DEFAULT_EXPONENT_PREFIX,
-    use_thousands_separator: bool = DEFAULT_USE_THOUSANDS_SEPARATOR,
 ) -> str:
     """
     Serializes the input `obj` as a (top level) Sled `document`.
@@ -106,7 +107,7 @@ def to_sled(
 
     This function has the same configuration options and defaults
     as `SledSerializer`.
-    For details, the `SledSerializer` documentation below.
+    For details, refer to the `SledSerializer` documentation below.
 
     Example:
     ```python
@@ -134,19 +135,20 @@ def to_sled(
         use_top_level_braces=use_top_level_braces,
         line_separator=line_separator,
         # string
-        always_quote=always_quote,
-        break_on_line_separator=break_on_line_separator,
-        ascii_only=ascii_only,
         quote_mark=quote_mark,
+        always_quote=always_quote,
+        ascii_only=ascii_only,
+        break_on_line_separator=break_on_line_separator,
         # hex
         hex_upper_case=hex_upper_case,
         hex_horizontal_separator=hex_horizontal_separator,
         hex_bytes_per_separator=hex_bytes_per_separator,
         hex_line_length=hex_line_length,
+        # int/float
+        use_thousands_separator=use_thousands_separator,
         # float
         decimal_mark=decimal_mark,
         exponent_prefix=exponent_prefix,
-        use_thousands_separator=use_thousands_separator,
     )
     return serializer.to_sled(obj)
 
@@ -183,20 +185,21 @@ class SledSerializer(SledSerializerBasic):
         indent: str = DEFAULT_INDENT,
         use_top_level_braces: bool = DEFAULT_USE_TOP_LEVEL_BRACES,
         line_separator: LineSeparator = DEFAULT_LINE_SEPARATOR,
-        # strings
+        # string
+        quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
         always_quote: bool = DEFAULT_ALWAYS_QUOTE,
         ascii_only: bool = DEFAULT_ASCII_ONLY,
         break_on_line_separator: bool = DEFAULT_BREAK_ON_LINE_SEPARATOR,
-        quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
-        # `hex`
+        # hex
         hex_upper_case: bool = DEFAULT_HEX_UPPER_CASE,
         hex_horizontal_separator: HexHorizontalSeparator = DEFAULT_HEX_HORIZONTAL_SEPARATOR,
         hex_bytes_per_separator: int = DEFAULT_HEX_BYTES_PER_SEPARATOR,
         hex_line_length: int = DEFAULT_HEX_LINE_LENGTH,
-        # `float`
+        # int/float
+        use_thousands_separator: bool = DEFAULT_USE_THOUSANDS_SEPARATOR,
+        # float
         decimal_mark: DecimalMarkType = DEFAULT_DECIMAL_MARK,
         exponent_prefix: ExponentPrefixType = DEFAULT_EXPONENT_PREFIX,
-        use_thousands_separator: bool = DEFAULT_USE_THOUSANDS_SEPARATOR,
     ) -> None:
         """
         Args:
@@ -210,6 +213,8 @@ class SledSerializer(SledSerializerBasic):
                 Otherwise, the top level key-value pairs are left unenclosed.
             line_separator:
                 The `str` with which to separate adjacent lines.
+            quote_mark:
+                Symbol with which to enclose each `quote`.
             always_quote:
                 If `True`, always serialize each `str` as a `quote`
                 (never `identity`, even where the content of a `str`
@@ -228,8 +233,6 @@ class SledSerializer(SledSerializerBasic):
                 serialized as a `concat`, with segments based on each
                 occurrence of the `line_separator`.
                 Otherwise, never use `concat`.
-            quote_mark:
-                Symbol with which to enclose each `quote`.
             hex_upper_case:
                 If `True`, the hexadecimal letters 'A' thru 'F' will be
                 in upper case. Otherwise, they will be in lower case.
@@ -247,6 +250,10 @@ class SledSerializer(SledSerializerBasic):
                 Max number of characters per line in `hex` content,
                 excluding any indentation.
                 If `0`, `hex` content will not be split into multiple lines.
+            use_thousands_separator:
+                If `True`, separate digits into thousands (groups of 3) using
+                the underscore (`_`).
+                Otherwise, don't separate digits into groups.
             decimal_mark:
                 Symbol to use for separating the integer part and
                 fractional part of each `float`.
@@ -254,10 +261,6 @@ class SledSerializer(SledSerializerBasic):
             exponent_prefix:
                 Character with which to prefix the exponent (if any)
                 in each `float`. Can be either upper (`E`) or lower (`e`) case.
-            use_thousands_separator:
-                If `True`, separate digits into thousands (groups of 3) using
-                the underscore (`_`).
-                Otherwise, don't separate digits into groups.
         """
 
         super().__init__(
@@ -265,20 +268,22 @@ class SledSerializer(SledSerializerBasic):
             use_top_level_braces=use_top_level_braces,
             line_separator=line_separator,
             # string
+            quote_mark=quote_mark,
             always_quote=always_quote,
             ascii_only=ascii_only,
-            quote_mark=quote_mark,
             # hex
             hex_upper_case=hex_upper_case,
+            # int/float
+            use_thousands_separator=use_thousands_separator,
             # float
             decimal_mark=decimal_mark,
             exponent_prefix=exponent_prefix,
         )
 
-        # strings
+        # string
         self._break_on_line_separator = break_on_line_separator
 
-        # `hex`
+        # hex
         self._hex_horizontal_separator: HexHorizontalSeparator = (
             "" if hex_bytes_per_separator == 0 else hex_horizontal_separator
         )
@@ -295,9 +300,6 @@ class SledSerializer(SledSerializerBasic):
                 f"{abs(self._hex_bytes_per_separator) * HEX_DIGITS_PER_BYTE}"
             )
         self._hex_line_length = hex_line_length
-
-        # `float`
-        self._use_thousands_separator = use_thousands_separator
 
     def to_hex(self, b: BinaryPayload, indent: str) -> str:
         content = self._to_hex_content(b)
@@ -368,13 +370,6 @@ class SledSerializer(SledSerializerBasic):
                 0, len(hex_content), line_length_in_content
             )
         ]
-
-    def to_integer(self, n: int) -> str:
-        self.validate_integer(n)
-        return f"{n:_d}" if self._use_thousands_separator else f"{n:d}"
-
-    def to_float(self, x: float) -> str:
-        return self.to_float_custom(x, self._use_thousands_separator)
 
     def to_string(self, s: str, indent: str) -> str:
         if s == "":
