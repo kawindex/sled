@@ -371,7 +371,7 @@ class SledSerializer(SledSerializerBasic):
 
     def to_integer(self, n: int) -> str:
         self.validate_integer(n)
-        return f"{n:_d}"
+        return f"{n:_d}" if self._use_thousands_separator else f"{n:d}"
 
     def to_float(self, x: float) -> str:
         return self.to_float_custom(x, self._use_thousands_separator)
