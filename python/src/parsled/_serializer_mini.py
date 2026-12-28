@@ -59,9 +59,9 @@ def to_sled_mini(
     *,
     use_top_level_braces: bool = DEFAULT_USE_TOP_LEVEL_BRACES,
     # string
+    quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
     always_quote: bool = DEFAULT_ALWAYS_QUOTE,
     ascii_only: bool = DEFAULT_ASCII_ONLY,
-    quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
     # hex
     hex_upper_case: bool = DEFAULT_HEX_UPPER_CASE,
     # float
@@ -101,12 +101,11 @@ def to_sled_mini(
     """
 
     serializer = SledSerializerMini(
-        # indent=indent,
         use_top_level_braces=use_top_level_braces,
         # string
+        quote_mark=quote_mark,
         always_quote=always_quote,
         ascii_only=ascii_only,
-        quote_mark=quote_mark,
         # hex
         hex_upper_case=hex_upper_case,
         # float
@@ -145,13 +144,13 @@ class SledSerializerMini(SledSerializerBasic):
         self,
         *,
         use_top_level_braces: bool = DEFAULT_USE_TOP_LEVEL_BRACES,
-        # strings
+        # string
+        quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
         always_quote: bool = DEFAULT_ALWAYS_QUOTE,
         ascii_only: bool = DEFAULT_ASCII_ONLY,
-        quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
-        # `hex`
+        # hex
         hex_upper_case: bool = DEFAULT_HEX_UPPER_CASE,
-        # `float`
+        # float
         decimal_mark: DecimalMarkType = DEFAULT_DECIMAL_MARK,
         exponent_prefix: ExponentPrefixType = DEFAULT_EXPONENT_PREFIX,
     ) -> None:
@@ -162,6 +161,8 @@ class SledSerializerMini(SledSerializerBasic):
                 an outermost pair of curly braces, like a `map`
                 (i.e. the Sled document as a whole is a Sled `map`).
                 Otherwise, the top level key-value pairs are left unenclosed.
+            quote_mark:
+                Symbol with which to enclose each `quote`.
             always_quote:
                 If `True`, always serialize each `str` as a `quote`
                 (never `identity`, even where the content of a `str`
@@ -171,8 +172,6 @@ class SledSerializerMini(SledSerializerBasic):
                 If `True`, escape all non-ASCII symbols in each `str`, so that
                 the serialization output contains only ASCII characters.
                 Otherwise, escape only disallowed characters.
-            quote_mark:
-                Symbol with which to enclose each `quote`.
             hex_upper_case:
                 If `True`, the hexadecimal letters 'A' thru 'F' will be
                 in upper case. Otherwise, they will be in lower case.
@@ -189,11 +188,13 @@ class SledSerializerMini(SledSerializerBasic):
             indent=self.EMPTY_INDENT,
             use_top_level_braces=use_top_level_braces,
             # string
+            quote_mark=quote_mark,
             always_quote=always_quote,
             ascii_only=ascii_only,
-            quote_mark=quote_mark,
             # hex
             hex_upper_case=hex_upper_case,
+            # int/float
+            use_thousands_separator=False,
             # float
             decimal_mark=decimal_mark,
             exponent_prefix=exponent_prefix,
@@ -231,10 +232,3 @@ class SledSerializerMini(SledSerializerBasic):
             self.to_entity(obj, self.EMPTY_INDENT) for obj in it
         )
         return f"{LIST_OPEN_MARK}{content}{LIST_CLOSE_MARK}"
-
-    def to_integer(self, n: int) -> str:
-        self.validate_integer(n)
-        return f"{n:d}"
-
-    def to_float(self, x: float) -> str:
-        return self.to_float_custom(x, use_thousands_separator=False)

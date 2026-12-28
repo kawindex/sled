@@ -59,6 +59,7 @@ DEFAULT_USE_TOP_LEVEL_BRACES = False
 DEFAULT_ALWAYS_QUOTE = False
 DEFAULT_ASCII_ONLY = False
 DEFAULT_HEX_UPPER_CASE = False
+DEFAULT_USE_THOUSANDS_SEPARATOR = True
 
 BinaryPayload = Union[bytes, bytearray]
 StrMapping = Mapping[str, object]
@@ -76,13 +77,15 @@ class SledSerializerBasic:
         indent: str = DEFAULT_INDENT,
         use_top_level_braces: bool = DEFAULT_USE_TOP_LEVEL_BRACES,
         line_separator: LineSeparator = DEFAULT_LINE_SEPARATOR,
-        # strings
+        # string
+        quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
         always_quote: bool = DEFAULT_ALWAYS_QUOTE,
         ascii_only: bool = DEFAULT_ASCII_ONLY,
-        quote_mark: QuoteMarkType = DEFAULT_QUOTE_MARK,
-        # `hex`
+        # hex
         hex_upper_case: bool = DEFAULT_HEX_UPPER_CASE,
-        # `float`
+        # int/float
+        use_thousands_separator: bool = DEFAULT_USE_THOUSANDS_SEPARATOR,
+        # float
         decimal_mark: DecimalMarkType = DEFAULT_DECIMAL_MARK,
         exponent_prefix: ExponentPrefixType = DEFAULT_EXPONENT_PREFIX,
     ) -> None:
@@ -98,6 +101,8 @@ class SledSerializerBasic:
                 Otherwise, the top level key-value pairs are left unenclosed.
             line_separator:
                 The `str` with which to separate adjacent lines.
+            quote_mark:
+                Symbol with which to enclose each `quote`.
             always_quote:
                 If `True`, always serialize each `str` as a `quote`
                 (never `identity`, even where the content of a `str`
@@ -110,11 +115,13 @@ class SledSerializerBasic:
                 If `True`, escape all non-ASCII symbols in each `str`, so that
                 the serialization output contains only ASCII characters.
                 Otherwise, escape only disallowed characters.
-            quote_mark:
-                Symbol with which to enclose each `quote`.
             hex_upper_case:
                 If `True`, the hexadecimal letters 'A' thru 'F' will be
                 in upper case. Otherwise, they will be in lower case.
+            use_thousands_separator:
+                If `True`, separate digits into thousands (groups of 3) using
+                the underscore (`_`).
+                Otherwise, don't separate digits into groups.
             decimal_mark:
                 Symbol to use for separating the integer part and
                 fractional part of each `float`.
@@ -137,9 +144,7 @@ class SledSerializerBasic:
             ve = ValueError(f"line separator not recognized: {line_separator}")
             raise ve from ke
 
-        # strings
-        self._always_quote = always_quote
-        self._ascii_only = ascii_only
+        # string
         self._quote_mark = quote_mark
         try:
             self._quote_mark_escape = SIMPLE_ESCAPE_SEQUENCES[quote_mark]
@@ -147,10 +152,16 @@ class SledSerializerBasic:
             ve = ValueError(f"quote mark not recognized: {quote_mark}")
             raise ve from ke
 
-        # `hex`
+        self._always_quote = always_quote
+        self._ascii_only = ascii_only
+
+        # hex
         self._hex_upper_case = hex_upper_case
 
-        # `float`
+        # int/float
+        self._use_thousands_separator = use_thousands_separator
+
+        # float
         self._decimal_mark = decimal_mark
         self._exponent_prefix = exponent_prefix
 
@@ -436,7 +447,7 @@ class SledSerializerBasic:
 
     def to_integer(self, n: int) -> str:
         self.validate_integer(n)
-        return f"{n:_d}"
+        return f"{n:_d}" if self._use_thousands_separator else f"{n:d}"
 
     def validate_integer(self, n: int) -> None:
         """Validate that the input `n` lies within the allowed range."""
@@ -447,9 +458,6 @@ class SledSerializerBasic:
             )
 
     def to_float(self, x: float) -> str:
-        return self.to_float_custom(x, True)
-
-    def to_float_custom(self, x: float, use_thousands_separator: bool) -> str:
         if math.isnan(x):
             return KeywordLiteral.NAN.value.lexeme
         elif math.isinf(x):
@@ -460,7 +468,7 @@ class SledSerializerBasic:
             )
 
         # Start with default decimal mark and exponent symbol
-        output = f"{x:_}" if use_thousands_separator else f"{x}"
+        output = f"{x:_}" if self._use_thousands_separator else f"{x}"
 
         # Adjust decimal mark
         has_decimal_mark = DEFAULT_DECIMAL_MARK in output

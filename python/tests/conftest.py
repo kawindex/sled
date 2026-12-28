@@ -81,25 +81,25 @@ def sled_serializer_kwargs(
     _ser_arg_indent: str,
     _ser_arg_use_top_level_braces: bool,
     _ser_arg_line_separator: LineSeparator,
+    _ser_arg_quote_mark: QuoteMarkType,
     _ser_arg_always_quote: bool,
     _ser_arg_ascii_only: bool,
     _ser_arg_break_on_line_separator: bool,
-    _ser_arg_quote_mark: QuoteMarkType,
+    _ser_arg_use_thousands_separator: bool,
     _ser_arg_decimal_mark: DecimalMarkType,
     _ser_arg_exponent_prefix: ExponentPrefixType,
-    _ser_arg_use_thousands_separator: bool,
 ) -> Mapping[str, Any]:
     d = {
         "indent": _ser_arg_indent,
         "use_top_level_braces": _ser_arg_use_top_level_braces,
         "line_separator": _ser_arg_line_separator,
+        "quote_mark": _ser_arg_quote_mark,
         "always_quote": _ser_arg_always_quote,
         "ascii_only": _ser_arg_ascii_only,
         "break_on_line_separator": _ser_arg_break_on_line_separator,
-        "quote_mark": _ser_arg_quote_mark,
+        "use_thousands_separator": _ser_arg_use_thousands_separator,
         "decimal_mark": _ser_arg_decimal_mark,
         "exponent_prefix": _ser_arg_exponent_prefix,
-        "use_thousands_separator": _ser_arg_use_thousands_separator,
     }
     return MappingProxyType(d)
 
@@ -107,17 +107,17 @@ def sled_serializer_kwargs(
 @pytest.fixture(scope="session")
 def sled_serializer_mini_kwargs(
     _ser_arg_use_top_level_braces: bool,
+    _ser_arg_quote_mark: QuoteMarkType,
     _ser_arg_always_quote: bool,
     _ser_arg_ascii_only: bool,
-    _ser_arg_quote_mark: QuoteMarkType,
     _ser_arg_decimal_mark: DecimalMarkType,
     _ser_arg_exponent_prefix: ExponentPrefixType,
 ) -> Mapping[str, Any]:
     d = {
         "use_top_level_braces": _ser_arg_use_top_level_braces,
+        "quote_mark": _ser_arg_quote_mark,
         "always_quote": _ser_arg_always_quote,
         "ascii_only": _ser_arg_ascii_only,
-        "quote_mark": _ser_arg_quote_mark,
         "decimal_mark": _ser_arg_decimal_mark,
         "exponent_prefix": _ser_arg_exponent_prefix,
     }
@@ -129,9 +129,10 @@ def sled_serializer_basic_kwargs(
     _ser_arg_indent: str,
     _ser_arg_use_top_level_braces: bool,
     _ser_arg_line_separator: LineSeparator,
+    _ser_arg_quote_mark: QuoteMarkType,
     _ser_arg_always_quote: bool,
     _ser_arg_ascii_only: bool,
-    _ser_arg_quote_mark: QuoteMarkType,
+    _ser_arg_use_thousands_separator: bool,
     _ser_arg_decimal_mark: DecimalMarkType,
     _ser_arg_exponent_prefix: ExponentPrefixType,
 ) -> Mapping[str, Any]:
@@ -139,9 +140,10 @@ def sled_serializer_basic_kwargs(
         "indent": _ser_arg_indent,
         "use_top_level_braces": _ser_arg_use_top_level_braces,
         "line_separator": _ser_arg_line_separator,
+        "quote_mark": _ser_arg_quote_mark,
         "always_quote": _ser_arg_always_quote,
         "ascii_only": _ser_arg_ascii_only,
-        "quote_mark": _ser_arg_quote_mark,
+        "use_thousands_separator": _ser_arg_use_thousands_separator,
         "decimal_mark": _ser_arg_decimal_mark,
         "exponent_prefix": _ser_arg_exponent_prefix,
     }
@@ -166,6 +168,11 @@ def _ser_arg_line_separator(request: pytest.FixtureRequest) -> LineSeparator:
     return request.param
 
 
+@pytest.fixture(scope="session", params=QuoteMarkType.__args__)
+def _ser_arg_quote_mark(request: pytest.FixtureRequest) -> QuoteMarkType:
+    return request.param
+
+
 @pytest.fixture(scope="session", params=(True, False))
 def _ser_arg_always_quote(request: pytest.FixtureRequest) -> bool:
     return request.param
@@ -181,8 +188,8 @@ def _ser_arg_break_on_line_separator(request: pytest.FixtureRequest) -> bool:
     return request.param
 
 
-@pytest.fixture(scope="session", params=QuoteMarkType.__args__)
-def _ser_arg_quote_mark(request: pytest.FixtureRequest) -> QuoteMarkType:
+@pytest.fixture(scope="session", params=(True, False))
+def _ser_arg_use_thousands_separator(request: pytest.FixtureRequest) -> bool:
     return request.param
 
 
@@ -193,9 +200,4 @@ def _ser_arg_decimal_mark(request: pytest.FixtureRequest) -> DecimalMarkType:
 
 @pytest.fixture(scope="session", params=ExponentPrefixType.__args__)
 def _ser_arg_exponent_prefix(request: pytest.FixtureRequest) -> ExponentPrefixType:
-    return request.param
-
-
-@pytest.fixture(scope="session", params=(True, False))
-def _ser_arg_use_thousands_separator(request: pytest.FixtureRequest) -> bool:
     return request.param
