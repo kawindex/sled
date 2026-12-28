@@ -447,7 +447,8 @@ class SledSerializerBasic:
 
     def to_integer(self, n: int) -> str:
         self.validate_integer(n)
-        return f"{n:_d}" if self._use_thousands_separator else f"{n:d}"
+        n_as_int = int(n)
+        return f"{n_as_int:_d}" if self._use_thousands_separator else f"{n_as_int:d}"
 
     def validate_integer(self, n: int) -> None:
         """Validate that the input `n` lies within the allowed range."""
@@ -468,7 +469,8 @@ class SledSerializerBasic:
             )
 
         # Start with default decimal mark and exponent symbol
-        output = f"{x:_}" if self._use_thousands_separator else f"{x}"
+        x_as_float = float(x)
+        output = f"{x_as_float:_}" if self._use_thousands_separator else f"{x_as_float}"
 
         # Adjust decimal mark
         has_decimal_mark = DEFAULT_DECIMAL_MARK in output
