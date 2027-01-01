@@ -25,8 +25,7 @@ it should be a `Mapping[str, Entity]` or dataclass instance,
 since the top level of a Sled document is always a `smap`.
 
 A dataclass instance is implicitly converted into a `Mapping`
-by calling `dataclasses.fields()` (unless the original instance is itself
-also a `Mapping`, in which case that takes precedence).
+by calling `dataclasses.fields()`.
 
 
 ## Mini serialization
