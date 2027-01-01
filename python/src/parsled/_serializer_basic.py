@@ -61,7 +61,7 @@ DEFAULT_ASCII_ONLY = False
 DEFAULT_HEX_UPPER_CASE = False
 DEFAULT_USE_THOUSANDS_SEPARATOR = True
 
-BinaryPayload = Union[bytes, bytearray]
+BinaryPayload = Union[bytes, bytearray, memoryview]
 StrMapping = Mapping[str, object]
 IntMapping = Mapping[int, object]
 
