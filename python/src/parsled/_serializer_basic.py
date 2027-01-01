@@ -169,13 +169,13 @@ class SledSerializerBasic:
         """
         Serializes the input `obj` as a (top level) Sled `document`.
 
-        The input `obj` must be a `dataclass` or a `Mapping` where:
+        The input `obj` must be a dataclass or a `Mapping` where:
         - every key must be serialized as a Sled `string`
         - every value must either be an `Entity` instance or have a
           `to_sled_serializable()` method that returns an `Entity` instance
 
-        If the input `obj` is both a `Mapping` and a `dataclass`,
-        it will be serialized as a `Mapping`.
+        If the input `obj` is both a dataclass and a `Mapping`,
+        it will be serialized as a dataclass.
         """
 
         # Allow custom method override

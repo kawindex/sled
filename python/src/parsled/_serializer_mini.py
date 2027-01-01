@@ -81,8 +81,8 @@ def to_sled_mini(
     a `to_sled_serializable()` method, or an object with such a method
     returning such a `Mapping` or `dataclass`.
 
-    If the input `obj` is both a `Mapping` and a `dataclass`,
-    it will be serialized as a `Mapping`.
+    If the input `obj` is both a dataclass and a `Mapping`,
+    it will be serialized as a dataclass.
 
     Example:
     ```python

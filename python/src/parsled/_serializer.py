@@ -102,8 +102,8 @@ def to_sled(
     - every value must either be an `Entity` instance or have a
         `to_sled_serializable()` method that returns an `Entity` instance
 
-    If the input `obj` is both a `Mapping` and a `dataclass`,
-    it will be serialized as a `Mapping`.
+    If the input `obj` is both a dataclass and a `Mapping`,
+    it will be serialized as a dataclass.
 
     This function has the same configuration options and defaults
     as `SledSerializer`.
