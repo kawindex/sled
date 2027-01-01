@@ -238,7 +238,7 @@ class SledSerializerBasic:
         # Default serialization
         if self.is_dataclass_instance(base_data):
             d = self.dataclass_to_dict(base_data)
-            return self.to_map(d, indent)
+            return self.to_smap(d, indent)
         elif base_data is None:
             return KeywordLiteral.NIL.value.lexeme
         elif isinstance(base_data, bool):
