@@ -243,7 +243,11 @@ class SledSerializerBasic:
             return KeywordLiteral.NIL.value.lexeme
         elif isinstance(base_data, bool):
             return self.to_boolean(base_data)
-        elif isinstance(base_data, bytes) or isinstance(base_data, bytearray):
+        elif (
+            isinstance(base_data, bytes)
+            or isinstance(base_data, bytearray)
+            or isinstance(base_data, memoryview)
+        ):
             return self.to_hex(base_data, indent)
         elif isinstance(base_data, int):
             return self.to_integer(base_data)
