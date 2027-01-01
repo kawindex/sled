@@ -329,7 +329,7 @@ class SledSerializerBasic:
         self.validate_distinct_map_keys(k for k, _ in pairs)
         if all(isinstance(k, str) for k, _ in pairs):
             return self.to_smap(dict(pairs), indent)
-        elif all(isinstance(k, int) for k, _ in pairs):
+        elif all(isinstance(k, int) and not isinstance(k, bool) for k, _ in pairs):
             return self.to_imap(dict(pairs), indent)
         else:
             key_type_names = ", ".join({type(k).__name__ for k, _ in pairs})
