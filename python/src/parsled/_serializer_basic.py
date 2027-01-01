@@ -181,8 +181,12 @@ class SledSerializerBasic:
         # Allow custom method override
         data = self._unwrap(obj)
 
-        # Default serialization for Mapping
-        if isinstance(data, collections.abc.Mapping):
+        if self.is_dataclass_instance(data):
+            # Default serialization for dataclass
+            d = self.dataclass_to_dict(data)
+            return self.to_top_level_smap(d)
+        elif isinstance(data, collections.abc.Mapping):
+            # Default serialization for Mapping
             pairs = [
                 (self._unwrap(k), self._unwrap(v)) for k, v in data.items()
             ]
@@ -198,11 +202,6 @@ class SledSerializerBasic:
                     "but got a Mapping with the following key types: "
                     f"{key_type_names}"
                 )
-
-        if self.is_dataclass_instance(data):
-            # Default serialization for dataclass
-            d = self.dataclass_to_dict(data)
-            return self.to_top_level_smap(d)
         else:
             # Invalid underlying data
             raise TypeError(
@@ -237,7 +236,10 @@ class SledSerializerBasic:
         base_data = self._unwrap(obj)
 
         # Default serialization
-        if base_data is None:
+        if self.is_dataclass_instance(base_data):
+            d = self.dataclass_to_dict(base_data)
+            return self.to_map(d, indent)
+        elif base_data is None:
             return KeywordLiteral.NIL.value.lexeme
         elif isinstance(base_data, bool):
             return self.to_boolean(base_data)
@@ -253,9 +255,6 @@ class SledSerializerBasic:
             return self.to_map(base_data, indent)
         elif isinstance(base_data, collections.abc.Iterable):
             return self.to_list(base_data, indent)
-        elif self.is_dataclass_instance(base_data):
-            d = self.dataclass_to_dict(base_data)
-            return self.to_map(d, indent)
         else:
             raise TypeError(
                 "For serialization as a Sled entity, the underlying data "
