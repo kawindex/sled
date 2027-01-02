@@ -14,7 +14,7 @@ will be serialized to the corresponding Sled data type (on the right).
 - `Mapping[int, Entity]`: `imap`
 - `None`: `nil`
 - `bool`: `boolean`
-- `bytes`: `hex`
+- `bytes`, `bytearray`, `memoryview`: `hex`
 - `int`: `integer`
 - `float`: `float`
 - `str`: `identity`, `quote`, or `concat`
