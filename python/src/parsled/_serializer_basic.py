@@ -65,8 +65,6 @@ BinaryPayload = Union[bytes, bytearray, memoryview]
 StrMapping = Mapping[str, object]
 IntMapping = Mapping[int, object]
 
-H = TypeVar("H", bound=collections.abc.Hashable)
-
 
 class SledSerializerBasic:
     """A basic serializer for Sled."""
@@ -191,8 +189,9 @@ class SledSerializerBasic:
                 (self._unwrap(k), self._unwrap(v)) for k, v in data.items()
             ]
             if all(isinstance(k, str) for k, _ in pairs):
-                self.validate_distinct_map_keys(k for k, _ in pairs)
-                return self.to_top_level_smap(dict(pairs))
+                pairs_with_base_str = [(str(k), v) for k, v in pairs]
+                self.validate_distinct_map_keys(k for k, _ in pairs_with_base_str)
+                return self.to_top_level_smap(dict(pairs_with_base_str))
             else:
                 key_type_names = ", ".join({type(k).__name__ for k in data})
                 raise TypeError(
@@ -311,7 +310,7 @@ class SledSerializerBasic:
             for field in dataclasses.fields(obj)
         }
 
-    def to_map(self, mapping: Union[StrMapping, IntMapping], indent: str) -> str:
+    def to_map(self, mapping: Union[IntMapping, StrMapping], indent: str) -> str:
         """
         Serializes the input `mapping` as a Sled `smap` or `imap`.
 
@@ -330,11 +329,14 @@ class SledSerializerBasic:
         an `Entity` instance.
         """
         pairs = [(self._unwrap(k), v) for k, v in mapping.items()]
-        self.validate_distinct_map_keys(k for k, _ in pairs)
-        if all(isinstance(k, str) for k, _ in pairs):
-            return self.to_smap(dict(pairs), indent)
-        elif all(isinstance(k, int) and not isinstance(k, bool) for k, _ in pairs):
-            return self.to_imap(dict(pairs), indent)
+        if all(isinstance(k, int) and not isinstance(k, bool) for k, _ in pairs):
+            pairs_with_base_int = [(int(k), v) for k, v in pairs]
+            self.validate_distinct_map_keys(k for k, _ in pairs_with_base_int)
+            return self.to_imap(dict(pairs_with_base_int), indent)
+        elif all(isinstance(k, str) for k, _ in pairs):
+            pairs_with_base_str = [(str(k), v) for k, v in pairs]
+            self.validate_distinct_map_keys(k for k, _ in pairs_with_base_str)
+            return self.to_smap(dict(pairs_with_base_str), indent)
         else:
             key_type_names = ", ".join({type(k).__name__ for k, _ in pairs})
             raise TypeError(
@@ -352,7 +354,7 @@ class SledSerializerBasic:
             f"{last_line_separator}{MAP_CLOSE_MARK}"
         )
 
-    def validate_distinct_map_keys(self, it: Iterable[H]) -> None:
+    def validate_distinct_map_keys(self, it: Union[Iterable[int], Iterable[str]]) -> None:
         tally = collections.Counter(it)
         dups = ", ".join(
             f"{k} ({count})" for k, count in tally.items() if count > 1
