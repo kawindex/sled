@@ -239,6 +239,8 @@ class SledSerializerBasic:
         if self.is_dataclass_instance(base_data):
             d = self.dataclass_to_dict(base_data)
             return self.to_smap(d, indent)
+        elif isinstance(base_data, collections.abc.Mapping):
+            return self.to_map(base_data, indent)
         elif base_data is None:
             return KeywordLiteral.NIL.value.lexeme
         elif isinstance(base_data, bool):
@@ -255,8 +257,6 @@ class SledSerializerBasic:
             return self.to_float(base_data)
         elif isinstance(base_data, str):
             return self.to_string(base_data, indent)
-        elif isinstance(base_data, collections.abc.Mapping):
-            return self.to_map(base_data, indent)
         elif isinstance(base_data, collections.abc.Iterable):
             return self.to_list(base_data, indent)
         else:
