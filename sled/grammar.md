@@ -128,13 +128,13 @@ quoted_symbol
     "\n"
     "\r"
     "\t"
-    "\u" '{' optional_digit_separators hex_digit optional_hex_digits '}'
+    "\u" '{' optional_digit_separators hex_digit optional_unicode_hex '}'
     "\\"
 
-optional_hex_digits
+optional_unicode_hex
     ""
-    '_' optional_hex_digits
-    hex_digit optional_hex_digits
+    '_' optional_unicode_hex
+    hex_digit optional_unicode_hex
 
 identity_string
     identity_start_symbol optional_identity_symbols
