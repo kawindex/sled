@@ -9,15 +9,15 @@
 By default, instances of the following Python data types (on the left)
 will be serialized to the corresponding Sled data type (on the right).
 
+- dataclass: `smap`
+- `Mapping[str, Entity]`: `smap`
+- `Mapping[int, Entity]`: `imap`
 - `None`: `nil`
 - `bool`: `boolean`
 - `bytes`: `hex`
 - `int`: `integer`
 - `float`: `float`
 - `str`: `identity`, `quote`, or `concat`
-- dataclass: `smap`
-- `Mapping[str, Entity]`: `smap`
-- `Mapping[int, Entity]`: `imap`
 - `Iterable` that is not a `Mapping`: `list`
 
 For an object to be serialized as a standalone Sled document,
