@@ -372,14 +372,16 @@ class SledSerializer(SledSerializerBasic):
         ]
 
     def to_string(self, s: str, indent: str) -> str:
-        if s == "":
+        base_str = self.to_base_str(s)
+
+        if base_str == "":
             # quote (identity cannot be empty)
             return self._quote_mark * 2
 
-        if self.use_identity(s):
-            return s
+        if self.use_identity(base_str):
+            return base_str
 
-        content = self.escape_string(s)
+        content = self.escape_string(base_str)
 
         if not self._break_on_line_separator:
             return f"{self._quote_mark}{content}{self._quote_mark}"
