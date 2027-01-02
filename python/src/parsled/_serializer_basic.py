@@ -189,7 +189,7 @@ class SledSerializerBasic:
                 (self._unwrap(k), self._unwrap(v)) for k, v in data.items()
             ]
             if all(isinstance(k, str) for k, _ in pairs):
-                pairs_with_base_str = [(str(k), v) for k, v in pairs]
+                pairs_with_base_str = [(self.to_base_str(k), v) for k, v in pairs]
                 self.validate_distinct_map_keys(k for k, _ in pairs_with_base_str)
                 return self.to_top_level_smap(dict(pairs_with_base_str))
             else:
@@ -334,7 +334,7 @@ class SledSerializerBasic:
             self.validate_distinct_map_keys(k for k, _ in pairs_with_base_int)
             return self.to_imap(dict(pairs_with_base_int), indent)
         elif all(isinstance(k, str) for k, _ in pairs):
-            pairs_with_base_str = [(str(k), v) for k, v in pairs]
+            pairs_with_base_str = [(self.to_base_str(k), v) for k, v in pairs]
             self.validate_distinct_map_keys(k for k, _ in pairs_with_base_str)
             return self.to_smap(dict(pairs_with_base_str), indent)
         else:
@@ -496,14 +496,16 @@ class SledSerializerBasic:
         return output
 
     def to_string(self, s: str, indent: str) -> str:
-        if s == "":
+        base_str = self.to_base_str(s)
+
+        if base_str == "":
             # quote (identity cannot be empty)
             return self._quote_mark * 2
 
-        if self.use_identity(s):
-            return s
+        if self.use_identity(base_str):
+            return base_str
 
-        content = self.escape_string(s)
+        content = self.escape_string(base_str)
         return f"{self._quote_mark}{content}{self._quote_mark}"
 
     def use_identity(self, s: str) -> bool:
@@ -547,3 +549,6 @@ class SledSerializerBasic:
             f"{UNICODE_ESCAPE_OPEN_SEQUENCE}"
             f"{ord(c):_X}{UNICODE_ESCAPE_CLOSE_MARK}"
         )
+
+    def to_base_str(self, s: str) -> str:
+        return str.__str__(str(s))
